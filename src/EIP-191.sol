@@ -2,29 +2,54 @@
 pragma solidity ^0.8.24;
 
 contract SimpleEIP191 {
+    uint256 private constant SECP256K1_N_DIV_2 = 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0;
 
-    function verify(
-        address signer,
-        string memory message,
-        uint8 v,
-        bytes32 r,
-        bytes32 s
-    ) public pure returns (bool) {
+    function verify(address signer, string memory message, uint8 v, bytes32 r, bytes32 s) public pure returns (bool) {
+        if (signer == address(0)) {
+            return false;
+        }
+        if (v < 27) {
+            v += 27;
+        }
+        if (v != 27 && v != 28) {
+            return false;
+        }
+        if (r == bytes32(0) || s == bytes32(0)) {
+            return false;
+        }
+        if (uint256(s) > SECP256K1_N_DIV_2) {
+            return false;
+        }
 
-        bytes32 hash = keccak256(
-            abi.encodePacked(
-                "\x19Ethereum Signed Message:\n",
-                uint256(bytes(message).length),
-                message
-            )
-        );
+        // forge-lint: disable-start(encode-packed-collision)
+        bytes32 hash =
+            keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n", _toString(bytes(message).length), message));
+        // forge-lint: disable-end(encode-packed-collision)
 
         address recovered = ecrecover(hash, v, r, s);
-
         return recovered == signer;
     }
-}
 
+    function _toString(uint256 value) internal pure returns (string memory) {
+        if (value == 0) {
+            return "0";
+        }
+        uint256 temp = value;
+        uint256 digits = 0;
+        while (temp != 0) {
+            digits++;
+            temp /= 10;
+        }
+        bytes memory buffer = new bytes(digits);
+        while (value != 0) {
+            digits -= 1;
+            // forge-lint: disable-next-line(unsafe-typecast)
+            buffer[digits] = bytes1(uint8(48 + uint256(value % 10)));
+            value /= 10;
+        }
+        return string(buffer);
+    }
+}
 
 // const message = "Hello";
 // const accounts = await window.ethereum.request({
