@@ -1,4 +1,3 @@
-
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
@@ -48,3 +47,22 @@ contract EIP191 {
         return string(result);
     }
 }
+
+// Step 1: Connect wallet
+//const accounts = await window.ethereum.request({
+//  method: "eth_requestAccounts"
+//});
+
+// Step 2: Message
+//const message = "Hello Ethereum";
+
+// Step 3: Get signature from MetaMask
+//const signature = await window.ethereum.request({
+//    method: "personal_sign",
+//    params: [message, accounts[0]]
+//});
+
+// Step 4: Print results
+//console.log("Wallet:", accounts[0]);
+//console.log("Message:", message);
+//console.log("Signature:", signature);
