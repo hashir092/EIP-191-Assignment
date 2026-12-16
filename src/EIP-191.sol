@@ -38,14 +38,9 @@ contract EIP191 {
     }
 
     // Convert number into string
-    function uintToString(uint num) internal pure returns (string memory) {
-        if (num == 0) return "0";
-
-        bytes memory result = new bytes(1);
-        result[0] = bytes1(uint8(48 + num));
-
-        return string(result);
-    }
+   function uintToString(uint num) internal pure returns (string memory) {
+    return Strings.toString(num);
+}
 }
 
 // Step 1: Connect wallet
