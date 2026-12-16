@@ -1,3 +1,4 @@
+
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
@@ -9,17 +10,21 @@ contract EIP191 {
         bytes memory signature
     ) public pure returns (bool) {
 
+        // Step 1: Create message hash
         bytes32 hash = keccak256(
             abi.encodePacked(
                 "\x19Ethereum Signed Message:\n",
-                _toString(bytes(message).length),
+                uintToString(bytes(message).length),
                 message
             )
         );
 
+        // Step 2: Recover signer address
         bytes32 r;
         bytes32 s;
         uint8 v;
+
+        require(signature.length == 65, "Invalid signature");
 
         assembly {
             r := mload(add(signature, 32))
@@ -27,30 +32,19 @@ contract EIP191 {
             v := byte(0, mload(add(signature, 96)))
         }
 
+        // Step 3: Verify signature
         address recovered = ecrecover(hash, v, r, s);
 
         return recovered == signer;
     }
 
-    function _toString(uint value) internal pure returns (string memory) {
-        if (value == 0) return "0";
+    // Convert number into string
+    function uintToString(uint num) internal pure returns (string memory) {
+        if (num == 0) return "0";
 
-        uint temp = value;
-        uint digits;
+        bytes memory result = new bytes(1);
+        result[0] = bytes1(uint8(48 + num));
 
-        while (temp != 0) {
-            digits++;
-            temp /= 10;
-        }
-
-        bytes memory buffer = new bytes(digits);
-
-        while (value != 0) {
-            digits--;
-            buffer[digits] = bytes1(uint8(48 + value % 10));
-            value /= 10;
-        }
-
-        return string(buffer);
+        return string(result);
     }
 }
